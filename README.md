@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Arduino_UNO_R4_WiFi-00979D?style=flat-square&logo=arduino&logoColor=white" alt="Arduino UNO R4 WiFi">
+  <img src="https://docs.arduino.cc/hardware/uno-r4-wifi/?style=flat-square&logo=arduino&logoColor=white" alt="Arduino UNO R4 WiFi">
   <img src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18 or later">
   <img src="https://img.shields.io/badge/WebSocket-Real--time-0B5FFF?style=flat-square" alt="Real-time WebSockets">
 </p>
