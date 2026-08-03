@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Orbit - real-time 3D orientation dashboard for your MPU6050" />
+  <title>Orbit · 3D Orientation Dashboard</title>
+
+  <!-- Typography: Inter (UI) + JetBrains Mono (live numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Vendor libraries -->
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+    defer
+  ></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ====================== DASHBOARD VIEW ==================== -->
+  <main id="view-dashboard" class="view hidden">
+    <!-- Top bar -->
+    <header class="topbar glass">
+      <div class="brand brand-small">
+        <div class="brand-mark small" aria-hidden="true">
+          <span class="orbit-ring ring-1"></span>
+          <span class="orbit-ring ring-2"></span>
+          <span class="orbit-core"></span>
+        </div>
+        <span class="brand-name">Orbit</span>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Connection status -->
+        <div id="status-pill" class="status-pill offline">
+          <span id="status-dot" class="status-dot offline"></span>
+          <span id="status-text">Offline</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main dashboard grid -->
+    <section class="dashboard">
+      <div class="dashboard-left">
+        <!-- 3D viewport (Three.js mounts here) -->
+        <div class="panel glass viz-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Live Orientation</h2>
+            <span class="panel-badge">Gimbal View</span>
+          </div>
+          <div id="three-mount" class="viz-mount">
+            <p class="panel-placeholder">Initializing 3D scene…</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-right">
+        <!-- Big readouts -->
+        <div class="panel glass readout-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Attitude</h2>
+          </div>
+          <div class="readouts">
+            <div class="readout pitch">
+              <span class="readout-label">Pitch</span>
+              <span id="readout-pitch" class="readout-value">--°</span>
+            </div>
+            <div class="readout roll">
+              <span class="readout-label">Roll</span>
+              <span id="readout-roll" class="readout-value">--°</span>
+            </div>
+            <div class="readout yaw">
+              <span class="readout-label">Yaw</span>
+              <span id="readout-yaw" class="readout-value">--°</span>
+            </div>
+          </div>
+
+          <div class="tare-row">
+            <button id="btn-tare" class="btn btn-tare">
+              <span class="tare-flash"></span>
+              <span class="btn-icon">◎</span>
+              Tare / Zero
+            </button>
+          </div>
+        </div>
+
+        <!-- Device list -->
+        <div class="panel glass">
+          <div class="panel-head">
+            <h2 class="panel-title">Devices</h2>
+            <span class="panel-badge" id="device-count">0</span>
+          </div>
+          <div id="device-summary">
+            <p class="panel-placeholder">Loading devices…</p>
+          </div>
+          <div id="load-error" class="load-error hidden"></div>
+        </div>
+
+        <!-- Acceleration: live X/Y/Z g values -->
+        <div class="panel glass accel-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Acceleration</h2>
+            <span id="accel-feed-badge" class="panel-badge live">
+              <span class="live-dot"></span>Live feed
+            </span>
+          </div>
+          <div class="accel-grid">
+            <div class="accel-tile" id="accel-x">
+              <span class="accel-label">X</span>
+              <span class="accel-mag">--.--- g</span>
+              <div class="accel-bar"><span class="accel-fill"></span></div>
+            </div>
+            <div class="accel-tile" id="accel-y">
+              <span class="accel-label">Y</span>
+              <span class="accel-mag">--.--- g</span>
+              <div class="accel-bar"><span class="accel-fill"></span></div>
+            </div>
+            <div class="accel-tile" id="accel-z">
+              <span class="accel-label">Z</span>
+              <span class="accel-mag">--.--- g</span>
+              <div class="accel-bar"><span class="accel-fill"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer: live clock + stream stats -->
+    <footer class="footer glass">
+      <div class="footer-left">
+        <span class="footer-dot" id="footer-dot"></span>
+        <span id="footer-clock">--:--:--</span>
+        <span class="footer-divider">·</span>
+        <span id="footer-stream">No frames yet</span>
+      </div>
+      <div class="footer-right">
+        <span>Orbit · MPU6050 · Uno R4 WiFi</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Scripts: config → state (bus) → app (shell) → live WS → viz/accel -->
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/three-viz.js"></script>
+  <script src="js/accel.js"></script>
+</body>
+</html>

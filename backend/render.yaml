@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: orbit-broker
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: DEVICE_SECRET
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: FIREBASE_DB_URL
+        sync: false
+      - key: CORS_ORIGIN
+        value: '*'

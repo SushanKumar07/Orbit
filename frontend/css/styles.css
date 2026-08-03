@@ -1,0 +1,609 @@
+/* ====================================================================
+ * ORBIT - "Slate and signal" industrial telemetry theme
+ * ====================================================================
+ * Professional SCADA-instrumentation styling. Flat only:
+ *   - no gradients, no drop shadows, no glow/neon effects
+ *   - every color has exactly one meaning (see :root comments)
+ *   - golden-ratio layout, Fibonacci spacing, Inter + JetBrains Mono
+ *   - minimal animation: ONLY the live pulse dot pulses
+ *
+ * The JS flow is untouched: every ID/class hook used by app.js,
+ * live.js, three-viz.js and accel.js is preserved exactly.
+ * ================================================================== */
+
+/* ---------- Palette: "Slate and signal" (semantic, 7 tokens) ---------- */
+:root {
+  /* Surfaces + ink (structure) */
+  --bg-page: #F5F6F8;        /* page background - cool engineered gray */
+  --bg-card: #FFFFFF;        /* cards, header, footer                   */
+  --border-card: #D8DCE2;    /* 0.5px hairline on every card            */
+  --text-primary: #1E2A3A;   /* deep navy-charcoal - headers, data      */
+  --text-secondary: #5B6B7D; /* muted slate - labels, metadata          */
+
+  /* Signal (each used ONLY for its own job) */
+  --accent: #2E7BE0;         /* interactive: buttons, active fills */
+  --status-live: #E0A526;    /* gold: ONLY live pulse dot + live badge    */
+  --status-alert: #C4432E;   /* brick: ONLY errors / out-of-range         */
+
+  /* Typography */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Golden-ratio / Fibonacci spacing scale */
+  --space-1: 8px;
+  --space-2: 13px;
+  --space-3: 21px;   /* card internal padding */
+  --space-4: 34px;   /* gap between major sections */
+  --space-5: 55px;   /* page margin */
+  --space-6: 89px;
+
+  /* Type scale (golden-ratio, base 14px) */
+  --type-label: 14px;   /* labels / metadata  - Inter regular   */
+  --type-h: 23px;       /* section headers    - Inter medium    */
+  --type-hero: 37px;    /* telemetry values   - JetBrains Mono  */
+
+  /* Radii */
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+/* ---------- Reset / base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--type-label);
+  color: var(--text-primary);
+  background: var(--bg-page);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+a { color: var(--accent); text-decoration: none; }
+
+/* ---------- Utilities ---------- */
+.hidden { display: none !important; }
+
+.muted {
+  color: var(--text-secondary);
+  font-size: var(--type-label);
+}
+
+/* Cards: flat white + 0.5px hairline, no shadow, no blur */
+.glass,
+.panel {
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-card);
+  border-radius: var(--radius-card);
+}
+
+/* ---------- Header bar (slim, ~68px) ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  padding: 0 var(--space-5);
+  border-radius: 0;
+  background: var(--bg-card);
+  border-bottom: 0.5px solid var(--border-card);
+}
+
+.topbar-right { display: flex; align-items: center; gap: var(--space-2); }
+
+/* ---------- Brand mark (static - no spin) ---------- */
+.brand { display: flex; align-items: center; gap: var(--space-2); }
+
+.brand-mark {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+
+.brand-mark .orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--accent);
+  border-right-color: var(--text-secondary);
+}
+
+.brand-mark .ring-1 { width: 32px; height: 32px; }
+.brand-mark .ring-2 {
+  width: 24px; height: 24px;
+  border-top-color: var(--text-secondary);
+  border-right-color: var(--accent);
+}
+
+.brand-mark .orbit-core {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.brand-name {
+  font-size: var(--type-h);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+/* ---------- Status pill (gold = live ONLY) ---------- */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 6px 14px;
+  border-radius: var(--radius-control);
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-card);
+  font-size: var(--type-label);
+  font-weight: 400;
+  color: var(--text-secondary);
+  transition: border-color 0.2s ease;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-card);
+  flex: none;
+}
+
+/* Live: the ONLY place gold is permitted */
+.status-pill.online { border-color: rgba(224, 165, 38, 0.45); color: var(--text-primary); }
+.status-pill.online .status-dot {
+  background: var(--status-live);
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+
+/* Reconnecting: still "seeking live" - gold, dimmer, slower pulse */
+.status-pill.reconnecting .status-dot {
+  background: var(--status-live);
+  opacity: 0.55;
+  animation: dot-pulse 2.2s ease-in-out infinite;
+}
+
+/* Subtle flat pulse (opacity only - no glow). The ONLY keyframe left. */
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* ---------- Dashboard: golden-ratio grid ---------- */
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+  column-gap: var(--space-4);          /* gap between major sections */
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.dashboard-left,
+.dashboard-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);                 /* gap between cards */
+  min-width: 0;
+}
+
+/* ---------- Panels ---------- */
+.panel {
+  padding: var(--space-3);
+  transition: border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .panel:hover { border-color: var(--accent); }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.panel-title {
+  font-size: var(--type-h);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+/* Small overline labels - the only allowed all-caps */
+.panel-badge {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Live-feed badge (gold dot + label) on the acceleration card header */
+.panel-badge.live {
+  display: inline-flex;
+  align-items: center;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-live);
+  display: inline-block;
+  margin-right: 6px;
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+
+.panel-placeholder {
+  color: var(--text-secondary);
+  font-size: var(--type-label);
+  text-align: center;
+  padding: var(--space-4) 0;
+}
+
+/* ---------- 3D viewport (screen-like well) ---------- */
+.viz-panel { display: flex; flex-direction: column; }
+
+.viz-mount {
+  flex: 1;
+  aspect-ratio: 1.618 / 1;   /* golden ratio viewport */
+  min-height: 300px;
+  max-height: 60vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg-page);
+  border: 0.5px solid var(--border-card);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  position: relative;
+}
+
+.viz-mount canvas {
+  display: block;
+  border-radius: inherit;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---------- Attitude card ---------- */
+.readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+
+/* Metric tile: label zone 34px : value zone 55px (golden proportion) */
+.readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 89px;             /* 34 + 55 */
+  padding: var(--space-2) var(--space-2);
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-card);
+  border-radius: var(--radius-control);
+  text-align: center;
+}
+
+.readout-label {
+  font-family: var(--font-sans);
+  font-size: var(--type-label);
+  font-weight: 400;
+  color: var(--text-secondary);
+  text-transform: uppercase;    /* small overline label */
+  letter-spacing: 0.06em;
+  line-height: 34px;            /* label zone */
+}
+
+.readout-value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(28px, 4.5vw, var(--type-hero));
+  line-height: 55px;            /* value zone */
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.tare-row { margin-top: var(--space-3); display: flex; justify-content: center; }
+
+/* ---------- Buttons (accent = interactive) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  font-size: var(--type-label);
+  font-weight: 500;
+  border-radius: var(--radius-control);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-tare {
+  position: relative;
+  overflow: hidden;
+  background: var(--accent);
+  color: #fff;
+  padding: 11px 26px;
+}
+
+.btn-tare:hover { background: #2568c4; }        /* darker accent (same hue) */
+.btn-tare:active { transform: scale(0.98); }
+.btn-tare.pressed { background: #2568c4; }
+
+/* Flat click flash: simple transition, no keyframes */
+.tare-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  transition: opacity 0.25s ease;
+}
+
+.tare-flash.show { opacity: 0.3; }
+
+.btn-icon { font-size: 14px; line-height: 1; }
+
+/* ---------- Devices card ---------- */
+.empty-state { text-align: center; padding: var(--space-3) 0; color: var(--text-secondary); }
+.empty-icon { font-size: var(--type-h); margin-bottom: var(--space-1); }
+
+.device-grid { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.device-card {
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-card);
+  border-radius: var(--radius-control);
+  transition: border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .device-card:hover { border-color: var(--accent); }
+}
+
+.device-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-1); }
+.device-name { font-size: var(--type-label); font-weight: 500; color: var(--text-primary); }
+
+.device-status { font-size: 11px; }
+.device-status.online { color: var(--text-primary); }
+.device-status.online::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-live);       /* gold = live (semantic) */
+  margin-right: 6px;
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+.device-status.offline { color: var(--text-secondary); }
+.device-status.offline::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-card);
+  margin-right: 6px;
+}
+
+.device-metrics { display: flex; gap: var(--space-2); }
+
+.metric {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg-page);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-1);
+}
+
+.metric-label {
+  font-size: 11px;
+  text-transform: uppercase;   /* overline */
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.metric-value {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: var(--type-label);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Error state (red ONLY for problems - semantic) ---------- */
+.load-error {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  border: 0.5px solid rgba(196, 67, 46, 0.4);
+  background: rgba(196, 67, 46, 0.06);
+  color: var(--status-alert);
+  font-size: var(--type-label);
+}
+
+/* ---------- Acceleration tiles (X / Y / Z) ---------- */
+.accel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.accel-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--bg-page);
+  border: 0.5px solid var(--border-card);
+  border-radius: var(--radius-control);
+  min-width: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Soft dim while the stream is down (no red flash on reconnect) */
+.accel-panel.accel-dim .accel-tile { opacity: 0.45; }
+
+.accel-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;   /* overline style, matches readout-label */
+  color: var(--text-secondary);
+  align-self: flex-start;
+  background: var(--bg-card);
+  padding: 2px 8px;
+  border: 0.5px solid var(--border-card);
+  border-radius: var(--radius-control);
+  white-space: nowrap;
+}
+
+.accel-mag {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--type-h);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+/* Center-anchored bar: zero sits at the middle hairline, negative
+ * values grow UP, positive values grow DOWN. Clamped in JS to +-2.5g. */
+.accel-bar {
+  position: relative;
+  height: 21px;
+  flex: none;
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-card);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.accel-bar::after {   /* centre hairline: the "0 g" reference */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--border-card);
+  pointer-events: none;
+}
+
+.accel-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 50%;
+  background: var(--accent);
+  transform: scaleY(0);         /* zero until first sample */
+  transform-origin: center top; /* populates downward when positive */
+  transition: transform 0.12s ease-out;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  max-width: 1600px;
+  margin: 0 auto var(--space-5);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--type-label);
+  color: var(--text-secondary);
+}
+
+.footer-left { display: flex; align-items: center; gap: var(--space-1); }
+
+.footer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-card);
+  flex: none;
+}
+
+.footer-dot.live {
+  background: var(--status-live);        /* gold = live */
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+
+.footer-dot.reconnecting {
+  background: var(--status-live);
+  opacity: 0.55;
+  animation: dot-pulse 2.2s ease-in-out infinite;
+}
+
+.footer-divider { opacity: 0.5; }
+.footer-right { color: var(--text-secondary); }
+
+/* ---------- Responsive (down to phone width) ---------- */
+@media (max-width: 1080px) {
+  .dashboard { grid-template-columns: 1fr; }
+  .viz-mount { min-height: 260px; max-height: 52vh; }
+  .topbar { padding: 0 var(--space-4); }
+}
+
+@media (max-width: 640px) {
+  .topbar { padding: 0 var(--space-3); min-height: 64px; }
+  .dashboard { padding: var(--space-3); column-gap: 0; }
+  .footer { flex-direction: column; align-items: flex-start; margin: 0 var(--space-3) var(--space-4); }
+  .readouts,
+  .accel-grid { grid-template-columns: 1fr; }
+  .readout {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 55px;
+    padding: var(--space-1) var(--space-3);
+    text-align: left;
+  }
+  .readout-label { line-height: 1; }
+  .readout-value { font-size: clamp(24px, 8vw, 30px); line-height: 1; }
+
+  .accel-tile {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .accel-mag { font-size: var(--type-h); }
+  .accel-bar { flex: 1; min-width: 80px; }
+}
+
+@media (max-width: 480px) {
+  .viz-mount { min-height: 200px; max-height: 52vh; }
+  .panel { padding: var(--space-2); }
+}
